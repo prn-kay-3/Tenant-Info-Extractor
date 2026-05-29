@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tenant Formatter</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: #f1f1f1;
+      margin: 0;
+      padding: 40px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: #1e1e1e;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #ffffff;
+    }
+
+    .note {
+      margin-bottom: 15px;
+      color: #b0b0b0;
+      font-size: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      background: #2a2a2a;
+      color: #ffffff;
+      border: 1px solid #444;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 14px;
+      font-family: Consolas, monospace;
+      resize: vertical;
+      box-sizing: border-box;
+      margin-bottom: 20px;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #4da3ff;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: #2d7df4;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      background: #1d6fe6;
+    }
+
+    .copy-btn {
+      background: #3a3a3a;
+    }
+
+    .copy-btn:hover {
+      background: #505050;
+    }
+
+    .output {
+      margin-top: 25px;
+      background: #181818;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 18px;
+      min-height: 70px;
+      line-height: 1.6;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .success {
+      margin-top: 10px;
+      color: #7dff9b;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Tenant Formatter</h1>
+
+    <div class="note">
+      Paste the three Excel columns directly into the box below.
+    </div>
+
+    <textarea id="input" placeholder="Paste Excel data here..."></textarea>
+
+    <div class="buttons">
+      <button onclick="formatData()">Format</button>
+      <button class="copy-btn" onclick="copyOutput()">Copy Output</button>
+    </div>
+
+    <div class="output" id="output"></div>
+    <div class="success" id="success"></div>
+  </div>
+
+  <script>
+    function formatData() {
+      const raw = document.getElementById("input").value.trim();
+      const output = document.getElementById("output");
+      const success = document.getElementById("success");
+
+      success.innerText = "";
+
+      if (!raw) {
+        output.innerText = "Please paste data first.";
+        return;
+      }
+
+      // Remove quotation marks
+      const cleaned = raw.replace(/"/g, "");
+
+      // Split by tabs (Excel columns)
+      const sections = cleaned.split("\t");
+
+      if (sections.length < 3) {
+        output.innerText =
+          "Input format not recognised. Paste directly from Excel with 3 columns.";
+        return;
+      }
+
+      const names = sections[0]
+        .split("\n")
+        .map(x => x.trim())
+        .filter(Boolean);
+
+      const phones = sections[2]
+        .split("\n")
+        .map(x => x.trim())
+        .filter(Boolean);
+
+      const results = [];
+
+      for (let i = 0; i < Math.min(names.length, phones.length); i++) {
+        const firstName = names[i].split(" ")[0];
+        results.push(`${firstName} – ${phones[i]}`);
+      }
+
+      output.innerText = results.join(" | ");
+    }
+
+    async function copyOutput() {
+      const text = document.getElementById("output").innerText;
+      const success = document.getElementById("success");
+
+      if (!text.trim()) {
+        success.innerText = "Nothing to copy.";
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        success.innerText = "Copied to clipboard.";
+      } catch (err) {
+        success.innerText = "Copy failed.";
+      }
+    }
+  </script>
+
+</body>
+</html>
